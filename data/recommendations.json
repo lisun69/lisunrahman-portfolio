@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Recommender Name",
+    "role": "Job title",
+    "company": "Marks & Spencer",
+    "photo": "",
+    "text": "Paste the recommendation text here. Two to four lines works best, like a LinkedIn recommendation."
+  },
+  {
+    "name": "Recommender Name",
+    "role": "Job title",
+    "company": "Epic Group",
+    "photo": "",
+    "text": "Paste the recommendation text here. Two to four lines works best, like a LinkedIn recommendation."
+  },
+  {
+    "name": "Recommender Name",
+    "role": "Job title",
+    "company": "Fashion Tex Inc",
+    "photo": "",
+    "text": "Paste the recommendation text here. Two to four lines works best, like a LinkedIn recommendation."
+  }
+]

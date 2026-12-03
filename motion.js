@@ -1,7 +1,8 @@
-(function(){
+window.SITE_DATA.then(function([PRODUCTS,PROJECTS,RECOMMENDATIONS]){
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=matchMedia('(hover:none)').matches;
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+PRODUCTS=PRODUCTS||[];PROJECTS=PROJECTS||[];RECOMMENDATIONS=RECOMMENDATIONS||[];
 
 let p=0;const pc=$('#pc'),pb=$('#pb');
 const t=setInterval(()=>{p=Math.min(100,p+Math.ceil(Math.random()*9));pc.textContent=p;pb.style.width=p+'%';
@@ -28,37 +29,36 @@ addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const n=e.target.querySelector('[data-n]');if(n)count(n);io.unobserve(e.target)}}),{threshold:.12});
 function count(el){const to=+el.dataset.n;let v=0;const s=setInterval(()=>{v++;el.textContent=v;if(v>=to)clearInterval(s)},120)}
 
-/* Works Done */
-$('#shows').innerHTML=CATS.map((c,i)=>{const ps=PRODUCTS.filter(x=>x.cat===c[0]);const pp=ps[0];
+$('#shows').innerHTML=CATS.map((c,i)=>{const ps=PRODUCTS.filter(x=>x.cat===c[0]&&x.img);const pp=ps[0];
  let strip='';
  if(i<2&&ps.length){const loop=[];while(loop.length<12)loop.push(...ps);const all=[...loop,...loop];
-  strip=`<div class="strip ${i===0?'ltr':'rtl'}"><p class="lbl">${i===0?'→ ':'← '}${c[4].toUpperCase()} I WORKED ON · HOVER TO PAUSE</p><div class="trk">${all.map(q=>`<figure data-src="${q.img}"><img loading="lazy" src="${q.img}" alt="${esc(q.name)} – ${c[4]} by Lisun Rahman"><figcaption>${esc(q.name)}</figcaption></figure>`).join('')}</div></div>`}
+  strip=`<div class="strip ${i===0?'ltr':'rtl'}"><p class="lbl">${i===0?'→ ':'← '}${c[4].toUpperCase()} I WORKED ON · HOVER TO PAUSE</p><div class="trk">${all.map(q=>`<figure data-src="${esc(q.img)}"><img loading="lazy" src="${esc(q.img)}" alt="${esc(q.name)} – ${c[4]} by Lisun Rahman"><figcaption>${esc(q.name)}</figcaption></figure>`).join('')}</div></div>`}
  return `<div class="show s${i%3+1}"><div class="rep" data-dir="${i%2?1:-1}">${('<span>'+c[4]+'</span>').repeat(4)}</div>
  <div class="tx"><div class="idx"><b>0${i+1} / WORKS DONE</b><em>(${String(ps.length).padStart(2,'0')} pieces)</em></div>
  <div class="brand">${c[5]}</div><h3>${c[4]}</h3><p>${c[6]}</p><a class="b go" href="#work" data-i="${i}"><span class="roll"><span>View all ${c[4]} →</span><span>View all ${c[4]} →</span></span></a></div>
- <div class="pic" ${pp?`data-src="${pp.img}"`:''}>${pp?`<img src="${pp.img}" alt="${esc(pp.name)} – ${c[4]} by Lisun Rahman">`:'<div class="ph0">[ PHOTOS COMING SOON ]</div>'}</div>${strip}</div>`}).join('');
+ <div class="pic" ${pp?`data-src="${esc(pp.img)}"`:''}>${pp?`<img src="${esc(pp.img)}" alt="${esc(pp.name)} – ${c[4]} by Lisun Rahman">`:'<div class="ph0">[ PHOTOS COMING SOON ]</div>'}</div>${strip}</div>`}).join('');
 $$('.go').forEach(a=>a.addEventListener('click',()=>show(+a.dataset.i)));
 $$('.pic[data-src],.strip figure').forEach(f=>f.onclick=()=>openLB(f.dataset.src));
 
-/* Projects: heading + description | image */
-if(typeof PROJECTS!=='undefined'){$('#plist').innerHTML=PROJECTS.map((pr,i)=>{const ph=pr.photos||[];
+$('#plist').innerHTML=PROJECTS.map((pr,i)=>{const ph=(pr.photos||[]).filter(Boolean);
  const paras=String(pr.text||'').split(/\n\s*\n/).map(x=>'<p>'+esc(x)+'</p>').join('');
  return `<div class="prj"><div class="tx2"><div class="pn">${String(i+1).padStart(2,'0')}</div><h3>${esc(pr.title)}</h3><div class="how">DESCRIPTION</div>${paras}</div>
- <div class="pg"><div class="main">${ph.length?`<img src="${ph[0]}" alt="${esc(pr.title)} by Lisun Rahman"><span class="cnt3">1 / ${ph.length}</span>`:'<div class="ph0">[ PROJECT IMAGES COMING SOON ]</div>'}</div>
- ${ph.length>1?`<div class="thumbs">${ph.map((s,k)=>`<button type="button" aria-label="Photo ${k+1}" aria-current="${k===0}" data-k="${k}"><img loading="lazy" src="${s}" alt=""></button>`).join('')}</div>`:''}</div></div>`}).join('');
- $$('.prj').forEach((el,i)=>{io.observe(el);const ph=PROJECTS[i].photos||[];const main=el.querySelector('.main img'),cn=el.querySelector('.cnt3');
-  if(main)el.querySelector('.main').onclick=()=>openLB(main.src);
-  el.querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;main.style.opacity=0;setTimeout(()=>{main.src=ph[k];main.style.opacity=1},200);cn.textContent=(k+1)+' / '+ph.length;el.querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-current',x===b))})})}
+ <div class="pg"><div class="main">${ph.length?`<img src="${esc(ph[0])}" alt="${esc(pr.title)} by Lisun Rahman"><span class="cnt3">1 / ${ph.length}</span>`:'<div class="ph0">[ PROJECT IMAGES COMING SOON ]</div>'}</div>
+ ${ph.length>1?`<div class="thumbs">${ph.map((s,k)=>`<button type="button" aria-label="Photo ${k+1}" aria-current="${k===0}" data-k="${k}"><img loading="lazy" src="${esc(s)}" alt=""></button>`).join('')}</div>`:''}</div></div>`}).join('');
+$$('.prj').forEach((el,i)=>{io.observe(el);const ph=(PROJECTS[i].photos||[]).filter(Boolean);const main=el.querySelector('.main img'),cn=el.querySelector('.cnt3');
+ if(main)el.querySelector('.main').onclick=()=>openLB(main.src);
+ el.querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;main.style.opacity=0;setTimeout(()=>{main.src=ph[k];main.style.opacity=1},200);cn.textContent=(k+1)+' / '+ph.length;el.querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-current',x===b))})});
 
 $$('.rv,.show').forEach(el=>io.observe(el));
 
-const hx=$('#helix'),N=PRODUCTS.length;$('#ht').textContent=String(N).padStart(2,'0');
-hx.innerHTML=PRODUCTS.map(q=>`<div class="it"><img loading="lazy" src="${q.img}" alt="${esc(q.name)}"></div>`).join('');
-const its=[...hx.children];its.forEach((el,i)=>el.onclick=()=>openLB(PRODUCTS[i].img));
+const HP=PRODUCTS.filter(x=>x.img);
+const hx=$('#helix'),N=HP.length;$('#ht').textContent=String(N).padStart(2,'0');
+hx.innerHTML=HP.map(q=>`<div class="it"><img loading="lazy" src="${esc(q.img)}" alt="${esc(q.name)}"></div>`).join('');
+const its=[...hx.children];its.forEach((el,i)=>el.onclick=()=>openLB(HP[i].img));
 
 const tabs=$('.tabs'),g=$('.grid'),pt=$('.pt');
 CATS.forEach((c,i)=>{const n=PRODUCTS.filter(x=>x.cat===c[0]).length;const b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');b.innerHTML=c[1]+(n?'<sup>'+n+'</sup>':'');b.onclick=()=>show(i);tabs.appendChild(b)});
-function card(id,q){return `<div class="card" tabindex="0"><div class="ph"><span class="id">${id}</span>${q?`<img loading="lazy" src="${q.img}" alt="${esc(q.name)} – knitwear by Lisun Rahman">`:'[ PHOTO COMING SOON ]'}<div class="nm">${q?esc(q.name):'Product name'}</div></div><div class="spec"><div class="r"><span>Gauge</span><span>${q?esc(q.gauge):'–'}</span></div><div class="r"><span>Yarn</span><span>${q?esc(q.yarn):'–'}</span></div><div class="r"><span>My role</span><span>${q?esc(q.role):'–'}</span></div></div></div>`}
+function card(id,q){return `<div class="card" tabindex="0"><div class="ph"><span class="id">${id}</span>${q&&q.img?`<img loading="lazy" src="${esc(q.img)}" alt="${esc(q.name)} – knitwear by Lisun Rahman">`:'[ PHOTO COMING SOON ]'}<div class="nm">${q?esc(q.name):'Product name'}</div></div><div class="spec"><div class="r"><span>Gauge</span><span>${q?esc(q.gauge||'–'):'–'}</span></div><div class="r"><span>Yarn</span><span>${q?esc(q.yarn||'–'):'–'}</span></div><div class="r"><span>My role</span><span>${q?esc(q.role||'–'):'–'}</span></div></div></div>`}
 function tilt(el){if(TOUCH||RM)return;el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});el.addEventListener('mouseleave',()=>el.style.transform='')}
 function show(i){const c=CATS[i];pt.innerHTML='<b>'+c[1]+'</b> · '+c[2];[...tabs.children].forEach((x,k)=>x.setAttribute('aria-selected',k===i));
  const list=PRODUCTS.filter(x=>x.cat===c[0]);let h='';if(!list.length)for(let n=1;n<=3;n++)h+=card(c[3]+'-0'+n,null);
@@ -66,10 +66,10 @@ function show(i){const c=CATS[i];pt.innerHTML='<b>'+c[1]+'</b> · '+c[2];[...tab
  g.querySelectorAll('.card').forEach((el,k)=>{el.style.transitionDelay=(k%4)*.08+'s';io.observe(el);tilt(el)});
  g.querySelectorAll('img').forEach(im=>im.onclick=()=>openLB(im.src));hoverables()}
 
-if(typeof RECOMMENDATIONS!=='undefined'){const tg=$('#tgrid');
- tg.innerHTML=RECOMMENDATIONS.map(r=>{const ini=r.name.split(' ').map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
-  return `<div class="tc">${r.photo?`<img class="av" src="${r.photo}" alt="${esc(r.name)}">`:`<div class="av">${esc(ini)}</div>`}<q>${esc(r.text)}</q><div class="ft"><div><b>${esc(r.name)}</b><small>${esc(r.role)}</small></div><div class="co">${esc(r.company)}</div></div></div>`}).join('');
- tg.querySelectorAll('.tc').forEach((el,k)=>{el.style.transitionDelay=k*.12+'s';io.observe(el)})}
+const tg=$('#tgrid');
+tg.innerHTML=RECOMMENDATIONS.map(r=>{const ini=String(r.name||'').split(' ').map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
+ return `<div class="tc">${r.photo?`<img class="av" src="${esc(r.photo)}" alt="${esc(r.name)}">`:`<div class="av">${esc(ini)}</div>`}<q>${esc(r.text)}</q><div class="ft"><div><b>${esc(r.name)}</b><small>${esc(r.role)}</small></div><div class="co">${esc(r.company)}</div></div></div>`}).join('');
+tg.querySelectorAll('.tc').forEach((el,k)=>{el.style.transitionDelay=k*.12+'s';io.observe(el)});
 
 const c1=$('#c1'),c2=$('#c2');let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c1.style.transform=`translate(${mx-4}px,${my-4}px)`});
@@ -91,7 +91,7 @@ function loop(){
   const W=its[0]?its[0].offsetWidth:150,Rr=Math.max(W*1.9,Math.min(innerWidth*.34,460)),step=45,gap=W*.42;
   its.forEach((el,i)=>{const a=i*step-pr*(N-1)*step,yy=(i-pr*(N-1))*gap,f=(Math.cos(a*Math.PI/180)+1)/2;
    el.style.transform=`rotateY(${a}deg) translateZ(${Rr}px) translateY(${yy}px)`;el.style.opacity=clamp(1-Math.abs(yy)/(H*.55),0,1)*(.25+.75*f);el.style.filter=`brightness(${.35+.65*f})`;el.style.zIndex=Math.round(f*100)});
-  hx.style.transform='rotateX(-8deg)';hc.textContent=String(Math.round(pr*(N-1))+1).padStart(2,'0');
+  hx.style.transform='rotateX(-8deg)';hc.textContent=String(Math.round(pr*Math.max(N-1,0))+1).padStart(2,'0');
   showEls.forEach(s=>{const r=s.getBoundingClientRect();if(r.bottom<0||r.top>H)return;const q=(r.top+r.height/2-H/2)/H;
    const rep=s.querySelector('.rep');rep.style.transform=`translate(${q*40*rep.dataset.dir-20}vw,-50%)`;
    const im=s.querySelector('.pic img');if(im)im.style.transform=`translateY(${-10+q*16}%)`});
@@ -100,4 +100,4 @@ function loop(){
  vw.forEach(w=>{const r=w.getBoundingClientRect();w.classList.toggle('on',RM||(r.top<H*.7&&r.bottom>H*.15))});
  requestAnimationFrame(loop)}
 show(0);hoverables();loop();
-})();
+});
