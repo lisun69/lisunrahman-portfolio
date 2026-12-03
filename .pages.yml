@@ -1,0 +1,81 @@
+media:
+  input: images
+  output: images
+
+content:
+  - name: products
+    label: Products (Works Done)
+    type: file
+    path: data/products.json
+    format: json
+    list: true
+    fields:
+      - name: name
+        label: Product name
+        type: string
+        required: true
+      - name: cat
+        label: Section
+        type: select
+        options:
+          values:
+            - { value: mens, label: "M&S Menswear" }
+            - { value: kids, label: "M&S Kidswear" }
+            - { value: baby, label: "M&S Babywear" }
+            - { value: walmart, label: "Walmart" }
+            - { value: zara, label: "Zara" }
+      - name: img
+        label: Photo
+        type: image
+      - name: gauge
+        label: Gauge
+        type: string
+      - name: yarn
+        label: Yarn
+        type: string
+      - name: role
+        label: My role
+        type: string
+
+  - name: projects
+    label: Projects
+    type: file
+    path: data/projects.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Project heading
+        type: string
+        required: true
+      - name: photos
+        label: Project images
+        type: image
+        list: true
+      - name: text
+        label: Description (leave a blank line between paragraphs)
+        type: text
+
+  - name: recommendations
+    label: Recommendations
+    type: file
+    path: data/recommendations.json
+    format: json
+    list: true
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: role
+        label: Job title
+        type: string
+      - name: company
+        label: Company
+        type: string
+      - name: photo
+        label: Photo
+        type: image
+      - name: text
+        label: Recommendation
+        type: text
